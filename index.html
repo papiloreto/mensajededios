@@ -291,10 +291,11 @@
         avatarEl.src = item.foto;
         textEl.textContent = `"${item.mensaje}"`;
 
+        soundEl.volume = 0.15;
         soundEl.currentTime = 0;
         soundEl.play().catch(e => console.warn("Haz clic en la ventana para habilitar sonido:", e));
-
-        stage.classList.add('active');
+    
+       stage.classList.add('active');
         hayTarjetaVisible = true;
 
         setTimeout(() => {
