@@ -354,8 +354,9 @@ const LISTA_MENSAJES = [
   "Asegurado está tu corazón y no temerás, porque yo sostengo tu casa. (Salmo 112:8)",
   "Levanto del polvo al pobre y alzo del muladar al menesteroso para sentarlo en lugar de honra. (Salmo 113:7-8)",
   "Amo tu voz porque has oído mis súplicas; a ti invocaré todos mis días. (Salmo 116:1-2)",
-  "Vuelve, oh alma mía, a tu reposo, porque   // --- BLOQUE 6 CON CITAS BÍBLICAS (366 al 425),
-  "En todas tus angustias yo estoy contigo; te libraré y te honraré con mi presencia. (Salmo 91:15)",
+  "Vuelve, oh alma mía, a tu reposo, porque yo te he hecho bien. (Salmo 116:7)",
+  // --- BLOQUE 6 CON CITAS BÍBLICAS (366 al 425) ---
+  "En todas tus angustias yo estoy contigo; te libraré y te honraré con mi presencia. (Salmo 91:15)", 
   "Porque yo soy el Señor tu Dios, quien te sostiene de tu mano derecha y te dice: No temas, yo te ayudo. (Isaías 41:13)",
   "Como madre que consuela a su hijo, así te consolaré yo hoy en medio de tu corazón. (Isaías 66:13)",
   "Antes que nacieras ya te conocía, te aparté con propósito y puse mi mano sobre tu vida. (Jeremías 1:5)",
