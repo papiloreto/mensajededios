@@ -135,7 +135,33 @@
     overflow: hidden;
   }
 
-  .message-card::before {
+    /* --- TARJETA ESPECIAL CON ROSA PARA REGALOS --- */
+  .message-card.gift-card {
+    background-image: url('regalo.png');
+    border: 3px solid #ffd700;
+    box-shadow: 0 0 35px rgba(255, 180, 210, 0.85), 0 0 70px rgba(255, 215, 0, 0.55);
+  }
+
+  .gift-badge {
+    display: none;
+    position: relative;
+    z-index: 2;
+    background: linear-gradient(90deg, #b8860b, #ffd700, #b8860b);
+    color: #140f28;
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    padding: 4px 16px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+  }
+
+  .message-card.gift-card .gift-badge {
+    display: inline-block;
+  } 
+ .message-card::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -199,10 +225,10 @@
       <div id="user-fullname">Nombre del Usuario</div>
     </div>
 
-    <div class="message-card">
+       <div class="message-card" id="message-card-box">
+      <div class="gift-badge">🌹 BENDICIÓN ESPECIAL POR TU APOYO 🌹</div>
       <div id="god-text">"Aquí aparecerá tu mensaje del cielo..."</div>
     </div>
-  </div>
 
   <!-- AUDIO LOCAL -->
     <audio id="alert-sound" src="celestial.mp3" preload="auto"></audio>
@@ -355,19 +381,18 @@
           const foto = data.profilePictureUrl || "fondo.png";
 
           // 1. SI ENVÍA UN REGALO -> MENSAJE ESPECIAL DE BENDICIÓN
-          if (packet.event === "gift") {
+                if (packet.event === "gift") {
             if (data.giftType === 1 && !data.repeatEnd) return;
             const fraseRegalo = MENSAJES_REGALOS[Math.floor(Math.random() * MENSAJES_REGALOS.length)];
-            if (cola.length >= MAX_COLA_ESPERA) cola.shift();
-            cola.push({
-              nombre: "✨ " + (nickname || uniqueId) + " ✨",
+            cola.unshift({
+              nombre: "🌹 " + (nickname || uniqueId) + " 🌹",
               foto: foto,
-              mensaje: fraseRegalo
+              mensaje: fraseRegalo,
+              esRegalo: true
             });
             procesarSiguiente();
             return;
           }
-
           // 2. SI COMENTA EN EL CHAT -> MENSAJE NORMAL DE LOS 525
           if (packet.event === "chat") {
             const comentario = (data.comment || "").trim().toLowerCase();
