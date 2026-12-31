@@ -320,44 +320,7 @@
       encolarAlerta(nombre, "https://picsum.photos" + Math.floor(Math.random() * 100));
     }
 
-    // --- CONEXIÓN WEBSOCKET CON TIKFINITY ---
-    function conectarTikFinity() {
-      const ws = new WebSocket("ws://localhost:21213/");
-
-      ws.onopen = () => console.log("✅ Conectado a TikFinity");
-
-      ws.onmessage = (event) => {
-        try {
-          const packet = JSON.parse(event.data);
-          if (packet.event === "chat") {
-            const data = packet.data;
-            const comentario = (data.comment || "").trim().toLowerCase();
-            const nickname = (data.nickname || "").trim();
-            const uniqueId = (data.uniqueId || "").trim();
-            const idUnico = uniqueId || nickname;
-            const foto = data.profilePictureUrl || "https://picsum.photos";
-
-            if (!idUnico || !puedeRecibirMensaje(idUnico)) return;
-
-            const palabras = comentario.replace(/[.,!?¡¿;:()"]/g, "").split(/\s+/);
-            const coincideNatural = palabras.some(p => DISPARADORES_NATURALES.includes(p));
-            const coincideNombre = nickname && comentario.includes(nickname.toLowerCase());
-            const coincideUsuario = uniqueId && comentario.includes(uniqueId.toLowerCase());
-
-            if (coincideNatural || coincideNombre || coincideUsuario) {
-              historialUsuarios[idUnico] = Date.now();
-              encolarAlerta(nickname || uniqueId, foto);
-            }
-          }
-        } catch (err) {
-          console.error("Error procesando chat:", err);
-        }
-      };
-
-      ws.onclose = () => setTimeout(conectarTikFinity, 5000);
-    }
-
-        // --- MENSAJES ESPECIALES PARA REGALOS ---
+       // --- MENSAJES ESPECIALES PARA REGALOS ---
     const MENSAJES_REGALOS = [
       "Gracias por tu generosidad y por apoyar esta misión. Que lo que hoy siembras con amor regrese a tu vida multiplicado en paz, salud y bendición.",
       "Tu apoyo hace posible que esta palabra de esperanza llegue a más corazones. Que Dios bendiga tus manos, tu hogar y cada uno de tus proyectos.",
@@ -377,9 +340,8 @@
       }
     }, 1000);
 
-    // --- ESCUCHA DE REGALOS EN TIKFINITY ---
-    const conectarOriginal = conectarTikFinity;
-    conectarTikFinity = function() {
+    // --- CONEXIÓN WEBSOCKET CON TIKFINITY (CHAT + REGALOS) ---
+    function conectarTikFinity() {
       const ws = new WebSocket("ws://localhost:21213/");
       ws.onopen = () => console.log("✅ Conectado a TikFinity (Chat + Regalos)");
 
@@ -394,7 +356,6 @@
 
           // 1. SI ENVÍA UN REGALO -> MENSAJE ESPECIAL DE BENDICIÓN
           if (packet.event === "gift") {
-            // Evita repetir varias veces seguidas si mandan ráfaga de rosas
             if (data.giftType === 1 && !data.repeatEnd) return;
             const fraseRegalo = MENSAJES_REGALOS[Math.floor(Math.random() * MENSAJES_REGALOS.length)];
             if (cola.length >= MAX_COLA_ESPERA) cola.shift();
@@ -428,9 +389,10 @@
       };
 
       ws.onclose = () => setTimeout(conectarTikFinity, 5000);
-    };
+    }
 
     conectarTikFinity();
+
 
   </script>
 
