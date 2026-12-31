@@ -357,7 +357,81 @@
       ws.onclose = () => setTimeout(conectarTikFinity, 5000);
     }
 
+        // --- MENSAJES ESPECIALES PARA REGALOS ---
+    const MENSAJES_REGALOS = [
+      "Gracias por tu generosidad y por apoyar esta misión. Que lo que hoy siembras con amor regrese a tu vida multiplicado en paz, salud y bendición.",
+      "Tu apoyo hace posible que esta palabra de esperanza llegue a más corazones. Que Dios bendiga tus manos, tu hogar y cada uno de tus proyectos.",
+      "Gracias de corazón por tu regalo. Oro para que nunca falte el pan en tu mesa, la alegría en tu familia ni la luz en tu camino.",
+      "Quien siembra con corazón alegre cosecha bendiciones abundantes. Gracias por sostener este espacio; que el cielo te recompense con creces.",
+      "Tu gesto de generosidad queda guardado en el corazón de esta comunidad. Que la paz y el favor de Dios te acompañen hoy y siempre."
+    ];
+
+    // --- TARJETA INICIAL DE BIENVENIDA AL ARRANCAR ---
+    setTimeout(() => {
+      if (!hayTarjetaVisible) {
+        nameEl.textContent = "✦ TENGO UN MENSAJE PARA TI ✦";
+        avatarEl.src = "fondo.png";
+        textEl.textContent = '"Comenta con un saludo, un Amén o cómo llega tu corazón hoy, y recibe tu mensaje especial."';
+        stage.classList.add('active');
+        hayTarjetaVisible = true;
+      }
+    }, 1000);
+
+    // --- ESCUCHA DE REGALOS EN TIKFINITY ---
+    const conectarOriginal = conectarTikFinity;
+    conectarTikFinity = function() {
+      const ws = new WebSocket("ws://localhost:21213/");
+      ws.onopen = () => console.log("✅ Conectado a TikFinity (Chat + Regalos)");
+
+      ws.onmessage = (event) => {
+        try {
+          const packet = JSON.parse(event.data);
+          const data = packet.data || {};
+          const nickname = (data.nickname || "").trim();
+          const uniqueId = (data.uniqueId || "").trim();
+          const idUnico = uniqueId || nickname;
+          const foto = data.profilePictureUrl || "fondo.png";
+
+          // 1. SI ENVÍA UN REGALO -> MENSAJE ESPECIAL DE BENDICIÓN
+          if (packet.event === "gift") {
+            // Evita repetir varias veces seguidas si mandan ráfaga de rosas
+            if (data.giftType === 1 && !data.repeatEnd) return;
+            const fraseRegalo = MENSAJES_REGALOS[Math.floor(Math.random() * MENSAJES_REGALOS.length)];
+            if (cola.length >= MAX_COLA_ESPERA) cola.shift();
+            cola.push({
+              nombre: "✨ " + (nickname || uniqueId) + " ✨",
+              foto: foto,
+              mensaje: fraseRegalo
+            });
+            procesarSiguiente();
+            return;
+          }
+
+          // 2. SI COMENTA EN EL CHAT -> MENSAJE NORMAL DE LOS 525
+          if (packet.event === "chat") {
+            const comentario = (data.comment || "").trim().toLowerCase();
+            if (!idUnico || !puedeRecibirMensaje(idUnico)) return;
+
+            const palabras = comentario.replace(/[.,!?¡¿;:()"]/g, "").split(/\s+/);
+            const coincideNatural = palabras.some(p => DISPARADORES_NATURALES.includes(p));
+            const coincideNombre = nickname && comentario.includes(nickname.toLowerCase());
+            const coincideUsuario = uniqueId && comentario.includes(uniqueId.toLowerCase());
+
+            if (coincideNatural || coincideNombre || coincideUsuario) {
+              historialUsuarios[idUnico] = Date.now();
+              encolarAlerta(nickname || uniqueId, foto);
+            }
+          }
+        } catch (err) {
+          console.error("Error procesando evento:", err);
+        }
+      };
+
+      ws.onclose = () => setTimeout(conectarTikFinity, 5000);
+    };
+
     conectarTikFinity();
+
   </script>
 
 </body>
